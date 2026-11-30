@@ -151,6 +151,7 @@
   }
   .reset-link{color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:none;font-size:.78rem;padding:0;}
   .reset-link:hover{color:var(--bad);}
+  .progress-actions{display:flex;gap:.9rem;flex-wrap:wrap;}
 
   footer.page{margin-top:2.4rem;color:var(--muted);font-size:.78rem;line-height:1.6;}
   ::selection{background:var(--accent);color:var(--bg);}
@@ -174,11 +175,15 @@
 
   <div class="footer-row">
     <span id="dueNote"></span>
-    <button class="reset-link" id="resetBtn">reset progress</button>
+    <span class="progress-actions">
+      <button class="reset-link" id="exportBtn">export progress</button>
+      <label class="reset-link" id="importLabel">import progress<input type="file" id="importInput" accept="application/json" style="display:none;"></label>
+      <button class="reset-link" id="resetBtn">reset progress</button>
+    </span>
   </div>
 
   <footer class="page">
-    Data parsed from MostUsedWords.com's German Frequency Dictionary, Books 2–4 (ranks 2501–10,000). Progress is stored locally in this browser only (localStorage) — nothing is uploaded anywhere.
+    Data parsed from MostUsedWords.com's German Frequency Dictionary, Books 2–4 (ranks 2501–10,000). Progress is stored locally in this browser only (localStorage) — nothing is uploaded anywhere. Use "export progress" to save a JSON backup, or "import progress" to load one (e.g. on another device or after clearing browser data).
   </footer>
 </div>
 
@@ -394,6 +399,66 @@ document.getElementById("resetBtn").addEventListener("click", () => {
     sessionRight = 0; sessionWrong = 0;
     render();
   }
+});
+
+function exportProgress(){
+  const payload = {
+    app: "artikel-trainer",
+    exportedAt: new Date().toISOString(),
+    artikelProgress,
+    flashProgress
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `artikel-trainer-progress-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function mergeProgress(oldP, newP){
+  const merged = {...oldP};
+  for(const [word, rec] of Object.entries(newP || {})){
+    const existing = merged[word];
+    if(!rec || typeof rec.box !== "number") continue;
+    if(!existing || rec.box > existing.box || (rec.box === existing.box && rec.nextDue > existing.nextDue)){
+      merged[word] = rec;
+    }
+  }
+  return merged;
+}
+
+function importProgress(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try{ data = JSON.parse(reader.result); }catch(e){ alert("That file isn't valid JSON."); return; }
+    if(!data || (!data.artikelProgress && !data.flashProgress)){
+      alert("This doesn't look like an Artikel-Trainer progress export.");
+      return;
+    }
+    const aCount = Object.keys(data.artikelProgress || {}).length;
+    const fCount = Object.keys(data.flashProgress || {}).length;
+    if(!confirm(`Import ${aCount} Artikel-Trainer word(s) and ${fCount} Flashcard word(s)? Existing progress is kept wherever it's already further along.`)) return;
+    artikelProgress = mergeProgress(artikelProgress, data.artikelProgress);
+    flashProgress = mergeProgress(flashProgress, data.flashProgress);
+    saveProgress(LS_ARTIKEL, artikelProgress);
+    saveProgress(LS_FLASH, flashProgress);
+    sessionRight = 0; sessionWrong = 0;
+    render();
+    alert("Import complete.");
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById("exportBtn").addEventListener("click", exportProgress);
+document.getElementById("importInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if(file) importProgress(file);
+  e.target.value = "";
 });
 
 render();

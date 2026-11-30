@@ -126,6 +126,7 @@
   }
   .reset-link{color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:none;font-size:.78rem;padding:0;}
   .reset-link:hover{color:var(--bad);}
+  .progress-actions{display:flex;gap:.9rem;flex-wrap:wrap;}
 
   footer.page{margin-top:2.4rem;color:var(--muted);font-size:.78rem;line-height:1.6;}
   ::selection{background:var(--accent);color:var(--bg);}
@@ -149,11 +150,15 @@
 
   <div class="footer-row">
     <span id="dueNote"></span>
-    <button class="reset-link" id="resetBtn">reset progress</button>
+    <span class="progress-actions">
+      <button class="reset-link" id="exportBtn">export progress</button>
+      <label class="reset-link" id="importLabel">import progress<input type="file" id="importInput" accept="application/json" style="display:none;"></label>
+      <button class="reset-link" id="resetBtn">reset progress</button>
+    </span>
   </div>
 
   <footer class="page">
-    Idioms combined from <code>german-idioms.md</code> (Claude-suggested, newest at the bottom) and <code>geolino-redewendungen-a-z.md</code> (GEOlino A&ndash;Z scrape), deduplicated by phrase. Progress is stored locally in this browser only (localStorage) &mdash; nothing is uploaded anywhere.
+    Idioms combined from <code>german-idioms.md</code> (Claude-suggested, newest at the bottom) and <code>geolino-redewendungen-a-z.md</code> (GEOlino A&ndash;Z scrape), deduplicated by phrase. Progress is stored locally in this browser only (localStorage) &mdash; nothing is uploaded anywhere. Use "export progress" to save a JSON backup, or "import progress" to load one.
   </footer>
 </div>
 
@@ -323,6 +328,70 @@ document.getElementById("resetBtn").addEventListener("click", () => {
     sessionRight = 0; sessionWrong = 0;
     render();
   }
+});
+
+function exportProgress(){
+  const payload = {
+    app: "idiom-trainer",
+    exportedAt: new Date().toISOString(),
+    progress,
+    direction
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `idiom-trainer-progress-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function mergeProgress(oldP, newP){
+  const merged = {...oldP};
+  for(const [phrase, rec] of Object.entries(newP || {})){
+    const existing = merged[phrase];
+    if(!rec || typeof rec.box !== "number") continue;
+    if(!existing || rec.box > existing.box || (rec.box === existing.box && rec.nextDue > existing.nextDue)){
+      merged[phrase] = rec;
+    }
+  }
+  return merged;
+}
+
+function importProgress(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try{ data = JSON.parse(reader.result); }catch(e){ alert("That file isn't valid JSON."); return; }
+    if(!data || !data.progress){
+      alert("This doesn't look like an Idiom-Trainer progress export.");
+      return;
+    }
+    const count = Object.keys(data.progress).length;
+    if(!confirm(`Import ${count} idiom(s)? Existing progress is kept wherever it's already further along.`)) return;
+    progress = mergeProgress(progress, data.progress);
+    saveProgress(LS_IDIOM, progress);
+    if(data.direction === "de-en" || data.direction === "en-de"){
+      direction = data.direction;
+      localStorage.setItem(LS_DIR, direction);
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.dir === direction);
+      });
+    }
+    sessionRight = 0; sessionWrong = 0;
+    render();
+    alert("Import complete.");
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById("exportBtn").addEventListener("click", exportProgress);
+document.getElementById("importInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if(file) importProgress(file);
+  e.target.value = "";
 });
 
 render();
