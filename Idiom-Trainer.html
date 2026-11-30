@@ -83,10 +83,13 @@
   .stat .l{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.15rem;}
 
   .card{
-    background:var(--surface);border:1px solid var(--rule);border-radius:14px;
+    background:var(--surface);border:2px solid var(--rule);border-radius:14px;
     box-shadow:var(--shadow); padding:2.4rem 1.8rem; text-align:center;
     min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2rem;
+    transition:border-color .15s ease;
   }
+  .card.correct{border-color:var(--good);box-shadow:var(--shadow), 0 0 0 3px var(--good-soft);}
+  .card.wrong{border-color:var(--bad);box-shadow:var(--shadow), 0 0 0 3px var(--bad-soft);}
   .dir-tag{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:.7rem; color:var(--muted); letter-spacing:.06em;
@@ -251,6 +254,7 @@ function newCard(){
   const [german, english, literal, example] = current;
   const front = direction === "de-en" ? german : english;
   const card = document.getElementById("card");
+  card.classList.remove("correct","wrong");
   card.innerHTML = `
     <span class="dir-tag">${direction === "de-en" ? "DE → EN" : "EN → DE"}</span>
     <div class="flip-card" id="flipCard">
@@ -289,11 +293,13 @@ function newCard(){
   document.querySelectorAll(".know-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
       const ok = e.currentTarget.dataset.ok === "1";
+      document.getElementById("card").classList.add(ok ? "correct" : "wrong");
+      document.querySelectorAll(".know-btn").forEach(b => b.disabled = true);
       if(ok) sessionRight++; else sessionWrong++;
       markResult(german, ok);
       renderStats();
       renderDueNote();
-      newCard();
+      setTimeout(newCard, 400);
     });
   });
 }
