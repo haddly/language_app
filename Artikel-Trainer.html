@@ -143,6 +143,22 @@
     background:var(--accent);color:var(--bg);font-size:.88rem;font-weight:600;cursor:pointer;
   }
 
+  .type-row{display:flex;gap:.6rem;width:100%;max-width:380px;}
+  .type-input{
+    flex:1; padding:.75rem .9rem; border-radius:9px; border:1px solid var(--rule);
+    background:var(--surface-2); color:var(--ink); font-size:1.05rem; font-family:Georgia,serif;
+    min-width:0;
+  }
+  .type-input:focus{outline:none;border-color:var(--accent);}
+  .type-input.correct{background:var(--good-soft);border-color:var(--good);color:var(--good);}
+  .type-input.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+  .type-input:disabled{opacity:.85;}
+  .check-btn{
+    padding:.75rem 1.1rem;border-radius:9px;border:1px solid var(--accent);
+    background:var(--accent);color:var(--bg);font-size:.95rem;font-weight:600;cursor:pointer;
+  }
+  .check-btn:disabled{opacity:.5;cursor:default;}
+
   .done-msg{
     text-align:center;color:var(--muted);font-size:.95rem;line-height:1.6;
   }
@@ -164,12 +180,13 @@
   <header class="page">
     <span class="eyebrow">German Frequency Dictionary · Books 2–4 · Ranks 2501–10000</span>
     <h1>Artikel-Trainer</h1>
-    <p class="sub">Drill der/die/das on the nouns you're actually likely to run into, most common first. Switch to flashcards to review meanings across all ~7,400 words.</p>
+    <p class="sub">Drill der/die/das on the nouns you're actually likely to run into, most common first. Switch to flashcards to review meanings across all ~7,400 words, or to "Type it" to type the German answer from scratch.</p>
   </header>
 
   <div class="tabs">
     <div class="tab active" data-mode="artikel">Artikel-Trainer</div>
     <div class="tab" data-mode="flash">Flashcards</div>
+    <div class="tab" data-mode="type">Type it</div>
   </div>
 
   <div class="stats-row" id="statsRow"></div>
@@ -198,6 +215,7 @@ const NOUNS = WORDS.filter(w => w[3]);
 
 const LS_ARTIKEL = "artikelTrainerProgress_v1";
 const LS_FLASH = "vocabFlashProgress_v1";
+const LS_TYPE = "typeTrainerProgress_v1";
 
 function loadProgress(key){
   try{ return JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ return {}; }
@@ -210,6 +228,7 @@ const INTERVALS_MS = [0, 1, 3, 7, 16, 35].map(d => d*24*60*60*1000);
 
 let artikelProgress = loadProgress(LS_ARTIKEL);
 let flashProgress = loadProgress(LS_FLASH);
+let typeProgress = loadProgress(LS_TYPE);
 
 let mode = "artikel";
 let current = null;
@@ -255,37 +274,26 @@ function countBoxes(list, progress){
 
 function renderStats(){
   const el = document.getElementById("statsRow");
-  if(mode === "artikel"){
-    const counts = countBoxes(NOUNS, artikelProgress);
-    const mastered = counts[4]+counts[5];
-    const learning = counts[1]+counts[2]+counts[3];
-    const nw = counts[0];
-    el.innerHTML = `
-      <div class="stat"><div class="n">${NOUNS.length}</div><div class="l">Nouns</div></div>
-      <div class="stat"><div class="n">${nw}</div><div class="l">New</div></div>
-      <div class="stat"><div class="n">${learning}</div><div class="l">Learning</div></div>
-      <div class="stat"><div class="n">${mastered}</div><div class="l">Mastered</div></div>
-      <div class="stat"><div class="n">${sessionRight}/${sessionRight+sessionWrong}</div><div class="l">Session</div></div>
-    `;
-  } else {
-    const counts = countBoxes(WORDS, flashProgress);
-    const mastered = counts[4]+counts[5];
-    const learning = counts[1]+counts[2]+counts[3];
-    const nw = counts[0];
-    el.innerHTML = `
-      <div class="stat"><div class="n">${WORDS.length}</div><div class="l">Words</div></div>
-      <div class="stat"><div class="n">${nw}</div><div class="l">New</div></div>
-      <div class="stat"><div class="n">${learning}</div><div class="l">Learning</div></div>
-      <div class="stat"><div class="n">${mastered}</div><div class="l">Mastered</div></div>
-      <div class="stat"><div class="n">${sessionRight}/${sessionRight+sessionWrong}</div><div class="l">Session</div></div>
-    `;
-  }
+  const list = mode === "artikel" ? NOUNS : WORDS;
+  const progress = mode === "artikel" ? artikelProgress : mode === "type" ? typeProgress : flashProgress;
+  const unitLabel = mode === "artikel" ? "Nouns" : "Words";
+  const counts = countBoxes(list, progress);
+  const mastered = counts[4]+counts[5];
+  const learning = counts[1]+counts[2]+counts[3];
+  const nw = counts[0];
+  el.innerHTML = `
+    <div class="stat"><div class="n">${list.length}</div><div class="l">${unitLabel}</div></div>
+    <div class="stat"><div class="n">${nw}</div><div class="l">New</div></div>
+    <div class="stat"><div class="n">${learning}</div><div class="l">Learning</div></div>
+    <div class="stat"><div class="n">${mastered}</div><div class="l">Mastered</div></div>
+    <div class="stat"><div class="n">${sessionRight}/${sessionRight+sessionWrong}</div><div class="l">Session</div></div>
+  `;
 }
 
 function renderDueNote(){
   const note = document.getElementById("dueNote");
   const list = mode === "artikel" ? NOUNS : WORDS;
-  const progress = mode === "artikel" ? artikelProgress : flashProgress;
+  const progress = mode === "artikel" ? artikelProgress : mode === "type" ? typeProgress : flashProgress;
   const due = dueWords(list, progress).length;
   note.textContent = due + " due for review";
 }
@@ -381,8 +389,58 @@ function newFlashCard(){
   });
 }
 
+function normalizeAnswer(s){
+  return s.trim().toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"");
+}
+
+function newTypeCard(){
+  current = pickNext(WORDS, typeProgress);
+  const [rank, de, en, gender] = current;
+  const card = document.getElementById("card");
+  card.classList.remove("correct","wrong");
+  const placeholder = gender ? "der/die/das + Wort" : "Wort";
+  card.innerHTML = `
+    <span class="rank-tag">#${rank}</span>
+    <div class="headword">${escapeHtml(en)}</div>
+    <form class="type-row" id="typeForm" autocomplete="off">
+      <input type="text" id="typeInput" class="type-input" placeholder="${placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="check-btn">Check</button>
+    </form>
+    <div id="typeReveal"></div>
+    <div class="next-row" id="nextRow"></div>
+  `;
+  document.getElementById("typeInput").focus();
+  document.getElementById("typeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    onTypeAnswer();
+  });
+}
+
+function onTypeAnswer(){
+  const [rank, de, en, gender, deEx, enEx] = current;
+  const input = document.getElementById("typeInput");
+  const expected = gender ? `${ARTICLE_MAP[gender]} ${de}` : de;
+  const correct = normalizeAnswer(input.value) === normalizeAnswer(expected);
+  input.disabled = true;
+  input.classList.add(correct ? "correct" : "wrong");
+  document.querySelector("#typeForm .check-btn").disabled = true;
+  document.getElementById("card").classList.add(correct ? "correct" : "wrong");
+  document.getElementById("typeReveal").innerHTML = `
+    <div class="reveal">
+      <div class="reveal-row"><span class="reveal-label">Answer</span><span class="reveal-text">${escapeHtml(expected)}</span></div>
+    </div>
+  ` + exampleRowsHtml(deEx, enEx);
+  if(correct) sessionRight++; else sessionWrong++;
+  markResult(typeProgress, LS_TYPE, de, correct);
+  renderStats();
+  renderDueNote();
+  document.getElementById("nextRow").innerHTML = `<button class="next-btn" id="nextBtn">Next word →</button>`;
+  document.getElementById("nextBtn").addEventListener("click", newTypeCard);
+}
+
 function render(){
   if(mode === "artikel") newArtikelCard();
+  else if(mode === "type") newTypeCard();
   else newFlashCard();
   renderStats();
   renderDueNote();
@@ -399,11 +457,13 @@ document.querySelectorAll(".tab").forEach(tab => {
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  const key = mode === "artikel" ? LS_ARTIKEL : LS_FLASH;
-  const label = mode === "artikel" ? "Artikel-Trainer" : "Flashcard";
+  const key = mode === "artikel" ? LS_ARTIKEL : mode === "type" ? LS_TYPE : LS_FLASH;
+  const label = mode === "artikel" ? "Artikel-Trainer" : mode === "type" ? "Type it" : "Flashcard";
   if(confirm(`Reset all ${label} progress? This can't be undone.`)){
     localStorage.removeItem(key);
-    if(mode === "artikel") artikelProgress = {}; else flashProgress = {};
+    if(mode === "artikel") artikelProgress = {};
+    else if(mode === "type") typeProgress = {};
+    else flashProgress = {};
     sessionRight = 0; sessionWrong = 0;
     render();
   }
@@ -414,7 +474,8 @@ function exportProgress(){
     app: "artikel-trainer",
     exportedAt: new Date().toISOString(),
     artikelProgress,
-    flashProgress
+    flashProgress,
+    typeProgress
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
   const url = URL.createObjectURL(blob);
@@ -444,17 +505,20 @@ function importProgress(file){
   reader.onload = () => {
     let data;
     try{ data = JSON.parse(reader.result); }catch(e){ alert("That file isn't valid JSON."); return; }
-    if(!data || (!data.artikelProgress && !data.flashProgress)){
+    if(!data || (!data.artikelProgress && !data.flashProgress && !data.typeProgress)){
       alert("This doesn't look like an Artikel-Trainer progress export.");
       return;
     }
     const aCount = Object.keys(data.artikelProgress || {}).length;
     const fCount = Object.keys(data.flashProgress || {}).length;
-    if(!confirm(`Import ${aCount} Artikel-Trainer word(s) and ${fCount} Flashcard word(s)? Existing progress is kept wherever it's already further along.`)) return;
+    const tCount = Object.keys(data.typeProgress || {}).length;
+    if(!confirm(`Import ${aCount} Artikel-Trainer word(s), ${fCount} Flashcard word(s), and ${tCount} Type-it word(s)? Existing progress is kept wherever it's already further along.`)) return;
     artikelProgress = mergeProgress(artikelProgress, data.artikelProgress);
     flashProgress = mergeProgress(flashProgress, data.flashProgress);
+    typeProgress = mergeProgress(typeProgress, data.typeProgress);
     saveProgress(LS_ARTIKEL, artikelProgress);
     saveProgress(LS_FLASH, flashProgress);
+    saveProgress(LS_TYPE, typeProgress);
     sessionRight = 0; sessionWrong = 0;
     render();
     alert("Import complete.");

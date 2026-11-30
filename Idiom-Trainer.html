@@ -123,6 +123,28 @@
   .know-btn.no{color:var(--bad);}
   .know-btn:hover{border-color:var(--accent);}
 
+  .type-row{display:flex;gap:.6rem;width:100%;max-width:420px;}
+  .type-input{
+    flex:1; padding:.75rem .9rem; border-radius:9px; border:1px solid var(--rule);
+    background:var(--surface-2); color:var(--ink); font-size:1rem; font-family:Georgia,serif;
+    min-width:0;
+  }
+  .type-input:focus{outline:none;border-color:var(--accent);}
+  .type-input.correct{background:var(--good-soft);border-color:var(--good);color:var(--good);}
+  .type-input.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+  .type-input:disabled{opacity:.85;}
+  .check-btn{
+    padding:.75rem 1.1rem;border-radius:9px;border:1px solid var(--accent);
+    background:var(--accent);color:var(--bg);font-size:.95rem;font-weight:600;cursor:pointer;
+  }
+  .check-btn:disabled{opacity:.5;cursor:default;}
+
+  .next-row{display:flex;justify-content:center;margin-top:.3rem;min-height:2.4rem;}
+  .next-btn{
+    padding:.6rem 1.6rem;border-radius:8px;border:1px solid var(--accent);
+    background:var(--accent);color:var(--bg);font-size:.88rem;font-weight:600;cursor:pointer;
+  }
+
   .footer-row{
     display:flex;justify-content:space-between;align-items:center;
     margin-top:1.4rem;font-size:.78rem;color:var(--muted);
@@ -249,10 +271,45 @@ function escapeHtml(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+function normalizeAnswer(s){
+  return s.trim().toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"");
+}
+
+function matchesLenient(typed, target){
+  const t = normalizeAnswer(typed);
+  if(!t) return false;
+  return target.split("/").map(alt => normalizeAnswer(alt)).some(alt => alt === t);
+}
+
+function buildReveal(direction, german, english, literal, example){
+  const equivalentLabel = direction === "de-en" ? "Idiomatic equivalent" : "German idiom";
+  const equivalentText = direction === "de-en" ? english : german;
+  let rows = `
+    <div class="reveal-row">
+      <span class="reveal-label">${equivalentLabel}</span>
+      <span class="reveal-text">${escapeHtml(equivalentText)}</span>
+    </div>
+    <div class="reveal-row">
+      <span class="reveal-label">Literally</span>
+      <span class="reveal-text literal">${escapeHtml(literal)}</span>
+    </div>
+  `;
+  if(example){
+    rows += `
+    <div class="reveal-row">
+      <span class="reveal-label">Example</span>
+      <span class="reveal-text example">${escapeHtml(example)}</span>
+    </div>
+    `;
+  }
+  return `<div class="reveal">${rows}</div>`;
+}
+
 function newCard(){
   current = pickNext();
   const [german, english, literal, example] = current;
   const front = direction === "de-en" ? german : english;
+  const typePlaceholder = direction === "de-en" ? "English equivalent" : "Das deutsche Idiom";
   const card = document.getElementById("card");
   card.classList.remove("correct","wrong");
   card.innerHTML = `
@@ -261,33 +318,17 @@ function newCard(){
       <div class="headword">${escapeHtml(front)}</div>
       <div class="flip-face" id="flipFace"><span class="tap-hint">tap to reveal</span></div>
     </div>
+    <form class="type-row" id="typeForm" autocomplete="off">
+      <input type="text" id="typeInput" class="type-input" placeholder="${typePlaceholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="check-btn">Check</button>
+    </form>
     <div class="know-row" id="knowRow" style="display:none;">
       <button class="know-btn no" data-ok="0">Still learning</button>
       <button class="know-btn yes" data-ok="1">Knew it</button>
     </div>
   `;
   document.getElementById("flipCard").addEventListener("click", () => {
-    const equivalentLabel = direction === "de-en" ? "Idiomatic equivalent" : "German idiom";
-    const equivalentText = direction === "de-en" ? english : german;
-    let rows = `
-      <div class="reveal-row">
-        <span class="reveal-label">${equivalentLabel}</span>
-        <span class="reveal-text">${escapeHtml(equivalentText)}</span>
-      </div>
-      <div class="reveal-row">
-        <span class="reveal-label">Literally</span>
-        <span class="reveal-text literal">${escapeHtml(literal)}</span>
-      </div>
-    `;
-    if(example){
-      rows += `
-      <div class="reveal-row">
-        <span class="reveal-label">Example</span>
-        <span class="reveal-text example">${escapeHtml(example)}</span>
-      </div>
-      `;
-    }
-    document.getElementById("flipFace").innerHTML = `<div class="reveal">${rows}</div>`;
+    document.getElementById("flipFace").innerHTML = buildReveal(direction, german, english, literal, example);
     document.getElementById("knowRow").style.display = "flex";
   });
   document.querySelectorAll(".know-btn").forEach(btn => {
@@ -301,6 +342,31 @@ function newCard(){
       renderDueNote();
       setTimeout(newCard, 400);
     });
+  });
+  let typeAnswered = false;
+  document.getElementById("typeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if(typeAnswered){
+      newCard();
+      return;
+    }
+    typeAnswered = true;
+    const input = document.getElementById("typeInput");
+    const checkBtn = document.querySelector("#typeForm .check-btn");
+    const correct = direction === "de-en"
+      ? matchesLenient(input.value, english)
+      : normalizeAnswer(input.value) === normalizeAnswer(german);
+    input.readOnly = true;
+    input.classList.add(correct ? "correct" : "wrong");
+    checkBtn.textContent = "Next →";
+    document.getElementById("card").classList.add(correct ? "correct" : "wrong");
+    document.getElementById("flipFace").innerHTML = buildReveal(direction, german, english, literal, example);
+    document.getElementById("knowRow").style.display = "none";
+    if(correct) sessionRight++; else sessionWrong++;
+    markResult(german, correct);
+    renderStats();
+    renderDueNote();
+    input.focus();
   });
 }
 
