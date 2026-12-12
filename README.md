@@ -55,3 +55,22 @@ each app's footer:
 | `german-idioms.html` | searchable table view of the above |
 | `geolino-redewendungen-a-z.md` | GEOlino A–Z idiom scrape (source data) |
 | `geolino-redewendungen-a-z.html` | searchable, A–Z-navigable table view of the above |
+| `android/` | Android app that bundles the four pages (see below) |
+
+## Android app
+
+`android/` wraps the two trainers and the two idiom lists into one offline
+Android app ("Deutsch lernen"): a start screen with four tiles, each opening
+the page in a web view. Progress is stored inside the app. Export saves the
+JSON to the phone's Downloads folder, import opens the file picker.
+
+Build it with `android/build.sh` (needs the Android SDK in
+`~/Library/Android/sdk` with `platforms;android-35` and `build-tools;35.0.0`,
+plus a JDK). It copies the current HTML pages from the repository root into
+the app, so rebuild after adding idioms. The APK lands in
+`android/dist/Deutsch-lernen.apk`; `android/build.sh install` installs it on a
+phone connected over USB (USB debugging on).
+
+The first build creates the signing key in `android/signing/` (not in git).
+Keep it: an update must be signed with the same key, otherwise Android
+refuses it, and uninstalling to get around that deletes the app's progress.
