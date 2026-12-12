@@ -171,3 +171,36 @@ Every idiom Claude has suggested, newest at the bottom. Claude appends new ones 
 | Schwein gehabt! | Lucky! / That was lucky! | Had pig! |
 | Das hätten wir! | That's that sorted! | That would we have! |
 | Da beißt die Maus keinen Faden ab | There is no way around it / that is final | The mouse bites no thread off that |
+| Die Karten auf den Tisch legen | To put one's cards on the table | To lay the cards on the table | Bevor wir weiterbauen, sollten Backend und Frontend die Karten auf den Tisch legen. |
+| Kuddelmuddel | A muddle / mess | (no literal meaning; old dialect word for a jumble) | Nach dem Merge war die Kopfzeile ein ziemliches Kuddelmuddel, also habe ich sie neu aufgebaut. |
+| Etwas auf dem Schirm haben | To have something on one's radar | To have something on the screen | Die Excel-Export-Spalte für Δ müssen wir schon jetzt auf dem Schirm haben. |
+| Unterm Strich | The bottom line / all things considered | Under the line (the line drawn under a sum) | Unterm Strich zeigt die Δ-Spalte, wie weit der Plan von Mobility Global abweicht. |
+| In trockenen Tüchern sein | To be settled / finalised | To be in dry cloths | Die Settings sind gepusht, aber noch nicht in trockenen Tüchern. |
+| Tomaten auf den Augen haben | To not see something obvious | To have tomatoes on one's eyes | Die Filter-Schaltfläche war die ganze Zeit da – ich hatte wohl Tomaten auf den Augen. |
+| Das ist mir Wurst | I don't care / it's all the same to me | That is sausage to me | Ob der Abstand 12 oder 14 Pixel hat, ist mir Wurst – Hauptsache, es überlappt nicht. |
+| Den Faden wieder aufnehmen | To pick up where you left off | To pick the thread up again | Nach dem Neustart nehmen wir den Faden bei der Take-Rate-Tabelle wieder auf. |
+| Hand und Fuß haben | To be well thought out / make sense | To have hand and foot | Der neue Backend-Vertrag hat Hand und Fuß – nur ein DELETE fehlt noch. |
+| Wer suchet, der findet | Seek and you shall find | Who seeks, finds | Wer suchet, der findet: Der Tooltip-Bug steckt in der neuen Pool-Panel-Komponente. |
+| Des Pudels Kern | The heart of the matter | The poodle's core | Das war des Pudels Kern: Das Logo hat den Ref vom Tooltip nicht weitergegeben. |
+| Jetzt ist der Groschen gefallen | Now the penny has dropped | Now the ten-pfennig coin has fallen | Beim Hovern über das Kundenlogo ist bei mir der Groschen gefallen: Der Ref fehlte. |
+| In der Kürze liegt die Würze | Brevity is the soul of wit | In shortness lies the spice | Lass die langen Kommentare weg – in der Kürze liegt die Würze. |
+| Kurz und knapp | Short and sweet | Short and scarce | Die Commit-Message ist jetzt kurz und knapp: nur eine Zeile. |
+| Über den Tellerrand schauen | To think outside the box / look beyond your own area | To look over the edge of the plate | Schau über den Tellerrand: Das Pool-Panel steckt nicht nur in business-master. |
+| Das kann sich sehen lassen | That is impressive / not bad at all | That can let itself be seen | Der Tooltip ist wieder da – das kann sich sehen lassen. |
+| Aus nichts wird nichts | Nothing comes from nothing | Out of nothing becomes nothing | Ohne logoToolTip gibt es keinen Tooltip – aus nichts wird nichts. |
+| Vorsicht ist besser als Nachsicht | Better safe than sorry | Caution is better than hindsight | Teste den Claim-Pool auch kurz – Vorsicht ist besser als Nachsicht. |
+| Hier spielt die Musik | This is where the action is | Here the music plays | Im Contacts-Pool spielt die Musik – dort hat das Logo einen Tooltip. |
+| Das Ende vom Lied | The upshot / the end result | The end of the song | Das Ende vom Lied: Nur business-master und basic brauchen den Bump. |
+| Das Kind schaukeln | To handle it / pull it off | To rock the child | Keine Sorge, den Merge mit develop schaukeln wir schon. |
+| Das Ding ist durch | That one is done / settled | The thing is through | Der Export-Fix ist gepusht und getestet – das Ding ist durch. |
+| Kalter Kaffee | Old news / nothing new | Cold coffee | Die zweite Groupings-Abfrage war kalter Kaffee – die Daten hatten wir schon. |
+| Für die Katz | For nothing / pointless | For the cat | Der Reset-Button war für die Katz – es gab nichts zurückzusetzen. |
+| Das flutscht | It goes smoothly / works like a charm | It slips (through easily) | "Master gepullt, Branch erstellt, Paket installiert – das flutscht heute." |
+| Das kannst du abhaken | You can tick that off / consider it done | You can check that off | "Master und Release-Branch sind committet – das kannst du abhaken." |
+| Ab durch die Mitte! | Off you go! / Straight through, let's go! | Off through the middle! | "Hotfix getestet und gepusht – ab durch die Mitte ins Merge Request!" |
+| Kein Ding | No problem / no big deal | No thing | "Ein Alias, der erst pullt und dann startet? Kein Ding." |
+| Farbe bekennen | To show one's true colours / say where one stands | To confess colour | Jetzt bekennt jede Take Rate Farbe: Stift für manuell, Tabelle für die Take-Rate-Tabelle. |
+| Da ist noch Luft nach oben | There is still room for improvement | There is still air upwards | "Das Backend hat erst die Entities – da ist noch Luft nach oben." |
+| Den Spieß umdrehen | To turn the tables | To turn the spit around | "Jetzt dreht das Backend den Spieß um: Es sucht selbst, statt dass das Frontend nur die geladenen Zeilen filtert." |
+| Platzhalter sein | To be a placeholder / stand-in | To be a place-holder | "Der Link im Topbar ist nur ein Platzhalter, bis das Backend ihn liefert." |
+| Am falschen Ende suchen | To look in the wrong place | To search at the wrong end | "Ich habe in der falschen Datei gesucht – da habe ich am falschen Ende gesucht." |
