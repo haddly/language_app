@@ -204,3 +204,9 @@ Every idiom Claude has suggested, newest at the bottom. Claude appends new ones 
 | Den Spieß umdrehen | To turn the tables | To turn the spit around | "Jetzt dreht das Backend den Spieß um: Es sucht selbst, statt dass das Frontend nur die geladenen Zeilen filtert." |
 | Platzhalter sein | To be a placeholder / stand-in | To be a place-holder | "Der Link im Topbar ist nur ein Platzhalter, bis das Backend ihn liefert." |
 | Am falschen Ende suchen | To look in the wrong place | To search at the wrong end | "Ich habe in der falschen Datei gesucht – da habe ich am falschen Ende gesucht." |
+| Licht ins Dunkel bringen | To shed light on something / clear up a mystery | To bring light into the darkness | "Mit System.resolve() bringst du Licht ins Dunkel – dann weißt du, woher das Bundle geladen wird." |
+| Das ist kein Hexenwerk | It is not rocket science | That is no witchcraft | "Nur das Backend starten, dann läuft's – das ist kein Hexenwerk." |
+| Das ist kein Bug, das ist ein Feature | It is intended behaviour, not a mistake (developer joke) | That is no bug, that is a feature | "Das gefüllte Filter-Icon nach „Alle abwählen“? Das ist kein Bug, das ist ein Feature." |
+| Das passt wie Arsch auf Eimer | That fits perfectly (very casual) | That fits like arse on bucket | "Die Filter verhalten sich jetzt wie im Market Plan – passt wie Arsch auf Eimer." |
+| Auf der Leitung stehen | To be slow on the uptake, not to get it | To stand on the line (hose) | "Sorry, ich stand gerade auf der Leitung – das USB-Gespräch war ja in einer anderen Session." |
+| Der Knoten ist geplatzt | It finally clicked / the breakthrough came | The knot has burst | "Nach dem Neustart mit der richtigen .env ist der Knoten geplatzt – die Benachrichtigung kommt an." |
